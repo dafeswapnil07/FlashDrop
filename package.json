@@ -1,0 +1,20 @@
+{
+  "name": "flashdrop",
+  "version": "1.0.0",
+  "description": "Concurrency-Safe Flash Sale & Inventory Management Platform",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "dev": "node scripts/dev.js",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "test": "npm --prefix server test",
+    "stress": "node scripts/concurrency-test.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
