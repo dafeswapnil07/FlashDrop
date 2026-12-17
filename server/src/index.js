@@ -4,6 +4,11 @@ import { createApp } from './app.js';
 import { createReservationWorker } from './workers/reservationWorker.js';
 
 async function initDatabaseWithDevFallback() {
+  if (config.databaseUrl && !/^postgres(?:ql)?:\/\//i.test(config.databaseUrl)) {
+    throw new Error(
+      `Invalid DATABASE_URL: must start with postgresql:// or postgres:// (received "${config.databaseUrl.slice(0, 24)}..."). Check Render Environment Variables.`
+    );
+  }
   let db = createDatabase();
   try {
     await db.init();

@@ -8,10 +8,28 @@ const rootDir = path.resolve(__dirname, '..', '..', '..');
 
 dotenv.config({ path: path.join(rootDir, '.env') });
 
+/**
+ * Normalizes DATABASE_URL in case a hosting env var includes wrapping quotes,
+ * a `DATABASE_URL=` prefix, or Neon's `psql '...'` snippet.
+ */
+export function normalizeDatabaseUrl(rawValue) {
+  if (!rawValue || typeof rawValue !== 'string') return '';
+  let cleaned = rawValue.trim();
+
+  // Extract postgres:// or postgresql:// URI if wrapped in `psql '...'` or `DATABASE_URL=...`
+  const match = cleaned.match(/postgres(?:ql)?:\/\/[^\s'"]+/i);
+  if (match) {
+    return match[0];
+  }
+
+  cleaned = cleaned.replace(/^['"]|['"]$/g, '').trim();
+  return cleaned;
+}
+
 export const config = {
   port: Number(process.env.PORT) || 4000,
   nodeEnv: process.env.NODE_ENV || 'development',
-  databaseUrl: process.env.DATABASE_URL?.trim() || '',
+  databaseUrl: normalizeDatabaseUrl(process.env.DATABASE_URL),
   sqlitePath:
     process.env.SQLITE_PATH?.trim() ||
     path.join(rootDir, 'server', 'data', 'flashdrop.db'),
